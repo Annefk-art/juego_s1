@@ -81,11 +81,31 @@ while running:
                     
             if juego_terminado == True and event.key == pygame.K_n:
                 running = False
+                
+            elif juego_terminado == True and event.key == pygame.K_r:
+                
+             #Variables incio de partida
+             puntuacion = 0
+             partida_iniciada = True
+             juego_pausado =  False
+             juego_terminado = False
+
+             #Posición inicial serpiente
+             x_serpiente = 300
+             y_serpiente = 200
+
+             #Posición inicial comida
+             x_comida = random.randrange(0,600,25)
+             y_comida = random.randrange(0,400,25)
+
+             #Dirección mov. de serpiente
+             x_direccion = 0
+             y_direccion = 0
+             tiempo_movimiento = 0
                     
+    tiempo_movimiento = tiempo_movimiento + reloj.get_time ()
                     
-    tiempo_movimiento = tiempo_movimiento + reloj.get_time()
-                    
-    if partida_iniciada == True and juego_pausado == False and tiempo_movimiento >=150:
+    if partida_iniciada == True and juego_pausado == False and juego_terminado == False and tiempo_movimiento >=150:
         x_serpiente = x_serpiente + x_direccion
         y_serpiente = y_serpiente + y_direccion
         tiempo_movimiento = 0
