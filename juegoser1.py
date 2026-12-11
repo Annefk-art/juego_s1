@@ -1,5 +1,6 @@
 import pygame
-import random
+
+import funcioness1
 
 pygame.init()
 
@@ -21,19 +22,18 @@ rojo = (173,16,16)
 fuente_titulo = pygame.font.SysFont(None, 48)
 fuente_instrucciones = pygame.font.SysFont(None, 28)
 
-#Variables incio de partida
+#Variables inicio de partida
 puntuacion = 0
 partida_iniciada = False
 juego_pausado =  False
 juego_terminado = False
+comio = False
 
 #Posición inicial serpiente
-x_serpiente = 300
-y_serpiente = 200
+serpiente = [(300,200),(275,200),(250,200)]
 
 #Posición inicial comida
-x_comida = 400
-y_comida = 300
+x_comida, y_comida = funcioness1.generar_comida(serpiente)
 
 #Dirección mov. de serpiente
 x_direccion = 0
@@ -46,79 +46,55 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-            
+
         if event.type == pygame.KEYDOWN:
-            
+
             if event.key == pygame.K_p:
                 juego_pausado = True
-            
+                tiempo_movimiento = 0
+
             elif event.key == pygame.K_c:
-                juego_pausado = False
-                
+                 juego_pausado = False
+                 tiempo_movimiento = 0
+
             elif event.key == pygame.K_m:
-                juego_pausado = False
+                (puntuacion, comio, partida_iniciada, juego_pausado, juego_terminado, 
+                 serpiente, x_comida, y_comida, x_direccion, y_direccion, tiempo_movimiento) = funcioness1.reiniciar_partida(puntuacion, partida_iniciada, juego_pausado, juego_terminado, 
+                                                                                                                             serpiente, x_comida, y_comida, x_direccion, y_direccion, tiempo_movimiento, 
+                 
+                                                                                                                             comio)
                 partida_iniciada = False
-                
+
             elif event.key == pygame.K_RETURN:
-                partida_iniciada = True 
-                
+                partida_iniciada = True
+
             if partida_iniciada == True and juego_pausado == False:
-                if event.key == pygame.K_UP:
-                    x_direccion = 0
-                    y_direccion = -25
-                    
-                elif event.key == pygame.K_DOWN:
-                    x_direccion = 0
-                    y_direccion = 25
-                    
-                elif event.key == pygame.K_RIGHT:
-                    x_direccion = 25
-                    y_direccion = 0
-                
-                elif event.key == pygame.K_LEFT:
-                    x_direccion = -25
-                    y_direccion = 0
-                    
+                x_direccion, y_direccion = funcioness1.controlar_direccion(event, x_direccion, y_direccion)
+
             if juego_terminado == True and event.key == pygame.K_n:
                 running = False
-                
+
             elif juego_terminado == True and event.key == pygame.K_r:
-                #Variables incio de partida
-                 puntuacion = 0
-                 partida_iniciada = True
-                 juego_pausado =  False
-                 juego_terminado = False
+                (puntuacion, comio, partida_iniciada, juego_pausado, juego_terminado,
+                 serpiente, x_comida, y_comida, x_direccion, y_direccion,
+                 tiempo_movimiento) = funcioness1.reiniciar_partida(
+                    puntuacion, partida_iniciada, juego_pausado, juego_terminado,
+                    serpiente, x_comida, y_comida, x_direccion, y_direccion,
+                    tiempo_movimiento, comio
+                )
+    if partida_iniciada == True and juego_pausado == False and juego_terminado == False:
+        tiempo_movimiento = tiempo_movimiento + reloj.get_time()
 
-                 #Posición inicial serpiente
-                 x_serpiente = 300
-                 y_serpiente = 200
+    puntuacion, comio, x_comida, y_comida, juego_terminado = funcioness1.mover_serpiente(
+        puntuacion, comio, x_comida, y_comida, juego_terminado, partida_iniciada,
+        juego_pausado, serpiente, x_direccion, y_direccion, tiempo_movimiento
+    )
 
-                 #Posición inicial comida
-                 x_comida = random.randrange(0,600,25)
-                 y_comida = random.randrange(0,400,25)
+    if partida_iniciada == True and juego_pausado == False and juego_terminado == False and tiempo_movimiento >= 150:
+        if x_direccion != 0 or y_direccion != 0:
+            tiempo_movimiento = 0
 
-                 #Dirección mov. de serpiente
-                 x_direccion = 0
-                 y_direccion = 0
-                 tiempo_movimiento = 0
-                
-    tiempo_movimiento = tiempo_movimiento + reloj.get_time ()
-                    
-    if partida_iniciada == True and juego_pausado == False and juego_terminado == False and tiempo_movimiento >=150:
-        x_serpiente = x_serpiente + x_direccion
-        y_serpiente = y_serpiente + y_direccion
-        tiempo_movimiento = 0
-        
-        if x_serpiente < 0 or x_serpiente >= 600 or y_serpiente < 0 or y_serpiente >= 400:
-                juego_terminado = True
-                print("COLISIÓN DETECTADA")
-            
-    if x_serpiente == x_comida and y_serpiente == y_comida:
-        puntuacion = puntuacion + 1
-        
-        while x_comida == x_serpiente and y_comida == y_serpiente:
-                x_comida = random.randrange(0,600,25)
-                y_comida = random.randrange(0,400,25)
+
                     
     if partida_iniciada == False:
         ventana.fill(blanco)
@@ -159,12 +135,15 @@ while running:
         ventana.fill(blanco)
         for x in range (0,600,25):
             pygame.draw.line(ventana, gris, (x,0), (x,400))
-            
+                
         for y in range (0,400,25):
             pygame.draw.line(ventana, gris, (0,y), (600,y))
+            
+        #Dibujo de cuerpo
+        funcioness1.dibujar_serpiente(ventana, serpiente, verde, negro)
+
         
-        pygame.draw.rect(ventana, verde, (x_serpiente, y_serpiente, 25,25))
-        pygame.draw.rect(ventana, uva,(x_comida, y_comida,25,25))
+        funcioness1.dibujar_comida(ventana, uva, x_comida, y_comida)
         
         texto_puntuacion = fuente_instrucciones.render("Puntuación = " + str(puntuacion), True, celeste)
         
